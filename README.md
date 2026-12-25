@@ -38,12 +38,12 @@ To run it locally: `python3 -m http.server 8080`, then open http://localhost:808
 3. It goes live at `https://<username>.github.io/<repo>/` within a minute or two.
 
 ### 3. Push notifications
-1. **Edge Functions → Secrets**: add the three values from `secrets/vapid-keys.txt`
-   (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`; put your own email in the subject).
+1. **Edge Functions → Secrets**: add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (a `mailto:` or `https:` address)
+   and `HOOK_SECRET` (any long random string).
 2. **Edge Functions → Deploy a new function → Via editor**: name it `notify`, paste
    [`supabase/functions/notify/index.ts`](supabase/functions/notify/index.ts), and deploy.
-3. **Database → Webhooks → Create a new hook**, three times, one each for the `missions`, `memories` and `rewards` tables:
-   events **Insert** + **Update**, type **Supabase Edge Functions**, function **notify**.
+3. **SQL Editor**: fill in the three values in [`supabase/push-triggers.example.sql`](supabase/push-triggers.example.sql) and run it.
+   Don't commit the filled-in copy.
 
 ### 4. Install it on your phones
 - **iPhone (iOS 16.4+):** open the link in **Safari** → Share → **Add to Home Screen**. Open it from the
