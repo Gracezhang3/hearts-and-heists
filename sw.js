@@ -1,5 +1,5 @@
 /* Service worker: makes the app installable, loads fast/offline, and shows push notifications. */
-const CACHE = 'heists-v4';
+const CACHE = 'heists-v5';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'store.js', 'mapstyle.js', 'push.js', 'config.js', 'icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
