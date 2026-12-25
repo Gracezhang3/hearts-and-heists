@@ -1,0 +1,75 @@
+/* Game-style map: real streets (OpenStreetMap data via OpenFreeMap, free, no key)
+ * drawn in a flat "pause menu" palette. Tweak the colors in C to restyle everything. */
+(function () {
+  const C = {
+    land: '#58606d',
+    urban: '#5f6875',
+    park: '#4d7a50',
+    wood: '#46704a',
+    sand: '#d8bd83',
+    water: '#2f86bd',
+    waterDeep: '#2577ab',
+    building: '#6c7582',
+    roadMinor: '#868e9a',
+    roadMid: '#d5d9df',
+    roadMajor: '#ffffff',
+    motorway: '#f4b740',
+    rail: '#7a8290',
+    label: '#ffffff',
+    halo: '#1e2229',
+  };
+  const cls = (...v) => ['match', ['get', 'class'], v, true, false];
+  const width = (z12, z18) => ['interpolate', ['exponential', 1.6], ['zoom'], 10, z12 * 0.4, 12, z12, 18, z18];
+  const name = ['coalesce', ['get', 'name:en'], ['get', 'name']];
+
+  window.GAME_MAP_STYLE = {
+    version: 8,
+    glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+    sources: { omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } },
+    layers: [
+      { id: 'bg', type: 'background', paint: { 'background-color': C.land } },
+      { id: 'urban', type: 'fill', source: 'omt', 'source-layer': 'landuse',
+        filter: cls('residential', 'commercial', 'industrial', 'retail'), paint: { 'fill-color': C.urban } },
+      { id: 'wood', type: 'fill', source: 'omt', 'source-layer': 'landcover',
+        filter: cls('wood', 'grass', 'wetland', 'farmland'), paint: { 'fill-color': C.wood, 'fill-opacity': 0.7 } },
+      { id: 'sand', type: 'fill', source: 'omt', 'source-layer': 'landcover', filter: cls('sand'), paint: { 'fill-color': C.sand } },
+      { id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', paint: { 'fill-color': C.park } },
+      { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', paint: { 'fill-color': C.water } },
+      { id: 'water-edge', type: 'line', source: 'omt', 'source-layer': 'water',
+        paint: { 'line-color': C.waterDeep, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 16, 4], 'line-offset': 1 } },
+      { id: 'waterway', type: 'line', source: 'omt', 'source-layer': 'waterway', paint: { 'line-color': C.water, 'line-width': 1.5 } },
+      { id: 'building', type: 'fill', source: 'omt', 'source-layer': 'building', minzoom: 14,
+        paint: { 'fill-color': C.building, 'fill-outline-color': C.land } },
+      { id: 'rail', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 12, filter: cls('rail'),
+        paint: { 'line-color': C.rail, 'line-width': 1, 'line-dasharray': [3, 2] } },
+      { id: 'road-minor', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 12,
+        filter: cls('minor', 'service'), layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C.roadMinor, 'line-width': width(0.6, 9) } },
+      { id: 'road-mid', type: 'line', source: 'omt', 'source-layer': 'transportation',
+        filter: cls('secondary', 'tertiary'), layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C.roadMid, 'line-width': width(1, 13) } },
+      { id: 'road-major', type: 'line', source: 'omt', 'source-layer': 'transportation',
+        filter: cls('primary', 'trunk'), layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C.roadMajor, 'line-width': width(1.6, 16) } },
+      { id: 'road-motorway-casing', type: 'line', source: 'omt', 'source-layer': 'transportation',
+        filter: cls('motorway'), layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#9a6a12', 'line-width': width(3, 22) } },
+      { id: 'road-motorway', type: 'line', source: 'omt', 'source-layer': 'transportation',
+        filter: cls('motorway'), layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C.motorway, 'line-width': width(2, 18) } },
+      { id: 'road-names', type: 'symbol', source: 'omt', 'source-layer': 'transportation_name', minzoom: 14,
+        layout: { 'symbol-placement': 'line', 'text-field': name, 'text-font': ['Noto Sans Regular'], 'text-size': 11 },
+        paint: { 'text-color': '#2a2f38', 'text-halo-color': 'rgba(255,255,255,.7)', 'text-halo-width': 1 } },
+      { id: 'water-names', type: 'symbol', source: 'omt', 'source-layer': 'water_name',
+        layout: { 'text-field': name, 'text-font': ['Noto Sans Italic'], 'text-size': 13, 'text-letter-spacing': 0.2 },
+        paint: { 'text-color': '#bfe3f7', 'text-halo-color': C.waterDeep, 'text-halo-width': 1 } },
+      { id: 'places', type: 'symbol', source: 'omt', 'source-layer': 'place',
+        filter: cls('city', 'town', 'village', 'suburb', 'neighbourhood', 'quarter'),
+        layout: {
+          'text-field': name, 'text-font': ['Noto Sans Bold'], 'text-transform': 'uppercase', 'text-letter-spacing': 0.18,
+          'text-size': ['match', ['get', 'class'], 'city', 18, 'town', 15, 12], 'text-max-width': 8,
+        },
+        paint: { 'text-color': C.label, 'text-halo-color': C.halo, 'text-halo-width': 1.6 } },
+    ],
+  };
+})();
