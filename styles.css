@@ -443,3 +443,6 @@ fieldset.card legend { font-family: var(--display); letter-spacing: 1px; padding
 .swatches button { width: 36px; height: 36px; border-radius: 50%; border: 3px solid #0c0816; background: var(--c); cursor: pointer; box-shadow: 0 0 0 2px transparent; }
 .swatches button.on { box-shadow: 0 0 0 3px #fff; }
 .p2 { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+
+/* Anything marked hidden stays hidden, whatever its other styles say. */
+[hidden] { display: none !important; }
